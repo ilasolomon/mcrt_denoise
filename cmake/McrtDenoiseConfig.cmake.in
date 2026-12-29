@@ -7,7 +7,9 @@
 
 include(CMakeFindDependencyMacro)
 
-find_dependency(OpenImageDenoise)
+if("@MCRTDENOISE_USE_OIDN@")
+    find_dependency(OpenImageDenoise)
+endif()
 find_dependency(SceneRdl2)
 
 if(MOONRAY_USE_OPTIX)

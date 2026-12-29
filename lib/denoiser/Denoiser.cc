@@ -3,7 +3,11 @@
 
 #ifdef MOONRAY_USE_OPTIX
 
+#ifdef MCRT_DENOISE_USE_OIDN
 #include "OIDNDenoiserImpl.h"
+#else
+#include "NoOIDNDenoiserImpl.h"
+#endif
 #include "OptixDenoiserImpl.h"
 #include "Denoiser.h"
 
@@ -121,7 +125,11 @@ Denoiser::useNormals() const
 
 #else // not MOONRAY_USE_OPTIX
 
+#ifdef MCRT_DENOISE_USE_OIDN
 #include "OIDNDenoiserImpl.h"
+#else
+#include "NoOIDNDenoiserImpl.h"
+#endif
 #include "Denoiser.h"
 
 #include <scene_rdl2/render/logging/logging.h>

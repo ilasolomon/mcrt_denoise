@@ -12,8 +12,14 @@ add_library(${PROJECT_NAME}::${component} ALIAS ${component})
 target_sources(${component}
     PRIVATE
         Denoiser.cc
-        OIDNDenoiserImpl.cc
 )
+
+if(${PROJECT_NAME_UPPER}_USE_OIDN)
+    target_sources(${component}
+        PRIVATE
+            OIDNDenoiserImpl.cc
+    )
+endif()
 
 if(MOONRAY_USE_OPTIX)
     target_sources(${component}
@@ -36,9 +42,16 @@ target_include_directories(${component}
 target_link_libraries(${component}
     PRIVATE
         SceneRdl2::render_logging
-    PUBLIC
-        OpenImageDenoise
 )
+
+if(${PROJECT_NAME_UPPER}_USE_OIDN)
+    target_link_libraries(${component}
+        PUBLIC
+            OpenImageDenoise
+    )
+    target_compile_definitions(${component}
+        PRIVATE MCRT_DENOISE_USE_OIDN)
+endif()
 
 if(MOONRAY_USE_OPTIX)
     target_link_libraries(${component}

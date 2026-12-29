@@ -31,6 +31,16 @@ function(McrtDenoise_cxx_compile_options target)
                     -O3                         # the default is -O2 for RELWITHDEBINFO
                 >
         )
+    elseif (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") # quoted, as MSVC is also a variable
+        target_compile_options(${target}
+            PRIVATE
+                /arch:AVX2                      # Specify the name of the target architecture
+                /bigobj                         # Allow more than 65,536 sections in an object file
+                /Zc:__cplusplus                 # Report the C++ standard in use
+                /Zc:preprocessor                # Standard behaviour for variadic macros
+                /utf-8
+                /wd4005 /wd4068 /wd4141 /wd4244 /wd4251 /wd4267 /wd4275 /wd4305 /wd4996
+        )
     endif()
 endfunction()
 

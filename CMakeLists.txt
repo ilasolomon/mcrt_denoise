@@ -28,7 +28,10 @@ if (MOONRAY_USE_OPTIX)
     find_package(OptiX REQUIRED)
 endif()
 
-find_package(OpenImageDenoise REQUIRED)
+option(${PROJECT_NAME_UPPER}_USE_OIDN "Whether to support denoising with Open Image Denoise" YES)
+if(${PROJECT_NAME_UPPER}_USE_OIDN)
+    find_package(OpenImageDenoise REQUIRED)
+endif()
 if("${PROJECT_NAME}" STREQUAL "${CMAKE_PROJECT_NAME}")
     find_package(SceneRdl2 REQUIRED)
 endif()
@@ -59,7 +62,7 @@ endif()
 
 # Create include/${PACKAGE_NAME} link in the build directory for generated headers.
 file(MAKE_DIRECTORY ${PROJECT_BINARY_DIR}/include)
-file(CREATE_LINK ../lib ${PROJECT_BINARY_DIR}/include/${PACKAGE_NAME} SYMBOLIC)
+omr_include_links(${PACKAGE_NAME})
 
 include(${PROJECT_NAME}CompileDefinitions)
 include(${PROJECT_NAME}CompileFeatures)
