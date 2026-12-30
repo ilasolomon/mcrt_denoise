@@ -42,6 +42,8 @@ target_include_directories(${component}
 target_link_libraries(${component}
     PRIVATE
         SceneRdl2::render_logging
+        # For the headers which scene_rdl2's own headers include on Windows
+        $<$<PLATFORM_ID:Windows>:SceneRdl2::common_platform>
 )
 
 if(${PROJECT_NAME_UPPER}_USE_OIDN)
