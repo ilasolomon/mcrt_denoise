@@ -9,6 +9,12 @@
 #include <iostream>
 #include <string.h>
 
+#ifdef _WIN32
+#include <windows.h>
+// Each library has its own copy of OptiX's functions on Windows, where it can't find the renderer's when it loads.
+#include <optix_function_table_definition.h>
+#endif
+
 namespace moonray {
 namespace denoiser {
 
@@ -27,6 +33,21 @@ getNVIDIADriverVersion(int* major, int* minor)
     *major = 0;
     *minor = 0;
     bool success = false;
+#ifdef _WIN32
+    // The driver installs its management library with Windows' own.
+    if (HMODULE nvml = LoadLibraryExA("nvml.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32)) {
+        const auto init = reinterpret_cast<int (*)()>(GetProcAddress(nvml, "nvmlInit_v2"));
+        const auto shutdown = reinterpret_cast<int (*)()>(GetProcAddress(nvml, "nvmlShutdown"));
+        const auto getVersion = reinterpret_cast<int (*)(char*, unsigned int)>(
+            GetProcAddress(nvml, "nvmlSystemGetDriverVersion"));
+        if (init && shutdown && getVersion && init() == 0) {
+            char version[80] = {}; // NVML_SYSTEM_DRIVER_VERSION_BUFFER_SIZE
+            success = getVersion(version, sizeof(version)) == 0 && sscanf(version, "%d.%d", major, minor) == 2;
+            shutdown();
+        }
+        FreeLibrary(nvml);
+    }
+#else
     FILE *fp = fopen("/sys/module/nvidia/version", "r");
     if (fp != NULL) {
         if (fscanf(fp, "%d.%d", major, minor) == 2) {
@@ -34,6 +55,7 @@ getNVIDIADriverVersion(int* major, int* minor)
         }
         fclose(fp);
     }
+#endif
     return success;
 }
 

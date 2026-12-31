@@ -30,13 +30,18 @@ public:
                  std::string* errorMsg) override;
 
 private:
+    void denoiseInDeviceMemory(const float *inputBeauty, const float *inputAlbedo, const float *inputNormals,
+                               float *output, std::string* errorMsg);
+
     OIDNDeviceType mDeviceType;
-    OIDNDevice mDevice;
-    OIDNFilter mFilter;
-    OIDNBuffer mInputBeauty3;
-    OIDNBuffer mInputAlbedo3;
-    OIDNBuffer mInputNormals3;
-    OIDNBuffer mOutput3; 
+    // Whether the buffers are in the GPU's own memory, as RGBA, rather than in memory shared with the CPU, as RGB.
+    bool mDeviceMemory = false;
+    OIDNDevice mDevice = nullptr;
+    OIDNFilter mFilter = nullptr;
+    OIDNBuffer mInputBeauty3 = nullptr;
+    OIDNBuffer mInputAlbedo3 = nullptr;
+    OIDNBuffer mInputNormals3 = nullptr;
+    OIDNBuffer mOutput3 = nullptr;
 };
 
 } // namespace denoiser
